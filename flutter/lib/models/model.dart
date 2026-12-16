@@ -2185,7 +2185,8 @@ class ViewStyle {
           displayHeight != 0) {
         final s1 = width / displayWidth;
         final s2 = height / displayHeight;
-        s = s1 < s2 ? s1 : s2;
+        // A phone held sideways is filled edge to edge; the overflow is reached by panning.
+        s = isAndroid && width > height ? max(s1, s2) : min(s1, s2);
       }
     } else if (style == kRemoteViewStyleCustom) {
       // Custom scale is session-scoped and applied in CanvasModel.updateViewStyle()

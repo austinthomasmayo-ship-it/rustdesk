@@ -25,6 +25,7 @@ import '../../models/shortcut_model.dart';
 import '../../utils/image.dart';
 import '../widgets/dialog.dart';
 import '../widgets/custom_scale_widget.dart';
+import 'agents_shell.dart';
 
 final initText = '1' * 1024;
 
@@ -89,7 +90,7 @@ class RemotePage extends StatefulWidget {
 
 class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
   Timer? _timer;
-  bool _showBar = !isWebDesktop;
+  bool _showBar = !isWebDesktop && !isAndroid;
   bool _showGestureHelp = false;
   String _value = '';
   Orientation? _currentOrientation;
@@ -130,6 +131,7 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
       isSharedPassword: widget.isSharedPassword,
       forceRelay: widget.forceRelay,
     );
+    unawaited(AgentsShell.enterFullScreen());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: []);
       gFFI.dialogManager
@@ -196,6 +198,7 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
     // "Connecting...". Dispatching it here makes teardown happen synchronously on
     // pop; the `sessionClose` in `gFFI.close()` becomes a no-op once removed.
     unawaited(bind.sessionClose(sessionId: sessionId));
+    unawaited(AgentsShell.leaveFullScreen());
     // https://github.com/flutter/flutter/issues/64935
     super.dispose();
     gFFI.dialogManager.hideMobileActionsOverlay(store: false);
@@ -621,6 +624,14 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
                         clientClose(sessionId, gFFI);
                       },
                     ),
+                    if (isAndroid)
+                      IconButton(
+                        color: Colors.white,
+                        tooltip: 'Ask Claude',
+                        icon: Icon(Icons.auto_awesome),
+                        onPressed: () =>
+                            AgentsShell.askAboutScreen(gFFI.ffiModel.rect),
+                      ),
                     if (bind.mainGetBuildinOption(
                             key: kOptionHideToolbarDisplaySettings) !=
                         'Y')

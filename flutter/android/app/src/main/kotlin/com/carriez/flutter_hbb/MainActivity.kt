@@ -91,6 +91,7 @@ class MainActivity : FlutterActivity() {
             channelTag
         )
         initFlutterChannel(flutterMethodChannel!!)
+        PocketAgent.register(this, flutterEngine)
         thread {
             try {
                 setCodecInfo()
